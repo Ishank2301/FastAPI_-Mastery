@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "body": {
+    "example-01": {
+      "name": "Synthetic example",
+      "age": 35
+    }
+  }
+}
