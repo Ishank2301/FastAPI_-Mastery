@@ -1,9 +1,21 @@
-# 📘 `README.md`
+# FastAPI practice
 
-Run locally only with Python 3.11. Install `python -m pip install -r requirements.txt httpx`, run `python -m unittest`, then start `python -m uvicorn main:app --host 127.0.0.1`. Open `http://127.0.0.1:8000/docs` for the three example routes. No environment variables required. The unauthenticated /view endpoint returns the data file. Use synthetic records and keep the service private.
+**[Live Demo](https://ishank2301.github.io/FastAPI_-Mastery/)**
 
+Inspect the three GET routes, a 503 error and the generated OpenAPI schema. The public version serves examples captured with FastAPI’s TestClient and a synthetic record. The dynamic API remains local.
 
-````md id="fastapi-readme"
+## Run with Python 3.11
+
+Install `python -m pip install -r requirements.txt httpx`, run `python -m unittest`, then start `python -m uvicorn main:app --host 127.0.0.1`. Open [the local API docs](http://127.0.0.1:8000/docs). No environment variables are needed.
+
+Use synthetic records only. The local service has no authentication. Keep the file and development server private.
+
+## Update the examples
+
+Run `python export_demo.py` and preview with `python -m http.server 8000 --directory demo`. Publish only the contents of `demo/` to the Pages branch.
+
+## Learning notes
+
 # ⚡ FastAPI Learning & ML Applications Repository
 
 > A structured repository dedicated to learning, building, and experimenting with FastAPI, REST APIs, AI systems, and Machine Learning applications.
