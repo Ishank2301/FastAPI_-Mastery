@@ -1,12 +1,18 @@
-from fastapi import FastAPI
+"""Local practice API. Never expose the data file on a public host."""
+import json
+from pathlib import Path
 
-app = FastAPI()
+from fastapi import FastAPI, HTTPException
+
+app = FastAPI(title="FastAPI practice")
+DATA = Path(__file__).with_name("patients.json")
 
 
 def load_data():
-    with open("patients.json", "r") as f:
-        data = json.load(f)
-    return data
+    try:
+        return json.loads(DATA.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(503, "Data unavailable") from exc
 
 
 @app.get("/")
@@ -16,16 +22,9 @@ def hello():
 
 @app.get("/about")
 def about():
-    return {"meassage": "This is an Practise tut for FastAPI "}
+    return {"message": "A local FastAPI practice app"}
 
 
 @app.get("/view")
 def view():
-    data = load_data()
-    return data
-
-
-@app.get("/view")
-def view():
-    data = load_data()
-    return data
+    return load_data()

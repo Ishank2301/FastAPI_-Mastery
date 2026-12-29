@@ -1,5 +1,8 @@
 # 📘 `README.md`
 
+Run locally only with Python 3.11. Install `python -m pip install -r requirements.txt httpx`, run `python -m unittest`, then start `python -m uvicorn main:app --host 127.0.0.1`. Open `http://127.0.0.1:8000/docs` for the three example routes. No environment variables required. The unauthenticated /view endpoint returns the data file. Use synthetic records and keep the service private.
+
+
 ````md id="fastapi-readme"
 # ⚡ FastAPI Learning & ML Applications Repository
 
