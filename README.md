@@ -12,7 +12,7 @@ Use Python 3.12. From `hosted/`, run `python -m pip install -r requirements.txt 
 
 The original Pages site is separate from the production service linked above.
 
-**[Static version](https://ishank2301.github.io/FastAPI_-Mastery/)**
+**Local offline edition**
 
 Inspect the three GET routes, a 503 error and the generated OpenAPI schema. The public version serves examples captured with FastAPI’s TestClient and a synthetic record. The dynamic API remains local.
 
