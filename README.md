@@ -1,6 +1,18 @@
 # FastAPI practice
 
-**[Live Demo](https://ishank2301.github.io/FastAPI_-Mastery/)**
+**[Live application](https://ishank-fastapi-practice.vercel.app/)** · [API and database health](https://ishank-fastapi-practice.vercel.app/api/health)
+
+The owner-only record API starts with an empty table. The hosted client reads actual GET responses and supports creating and deleting fictional practice labels. Never upload patient files. Set PRACTICE_KEY to a unique secret of at least 40 characters in each backend environment. Enter the matching key at the owner prompt. Do not place it in frontend code. Set DATABASE_URL to the Neon connection string over TLS. Server startup creates the required table. Use independent deployments and storage for testing.
+
+## Full-stack setup
+
+Use Python 3.12. From `hosted/`, run `python -m pip install -r requirements.txt uvicorn`, then `python -m uvicorn main:app --no-access-log`. Deploy only the prepared `hosted/` directory. The FastAPI client and API use the same origin. Keep credentials outside Git.
+
+## Earlier static edition and development notes
+
+The original Pages site is separate from the production service linked above.
+
+**[Static version](https://ishank2301.github.io/FastAPI_-Mastery/)**
 
 Inspect the three GET routes, a 503 error and the generated OpenAPI schema. The public version serves examples captured with FastAPI’s TestClient and a synthetic record. The dynamic API remains local.
 
