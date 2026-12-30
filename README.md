@@ -1,6 +1,6 @@
 # FastAPI practice
 
-**[Live application](https://ishank-fastapi-practice.vercel.app/)** · [API and database health](https://ishank-fastapi-practice.vercel.app/api/health)
+**[Live Demo](https://ishank-fastapi-practice.vercel.app/)** · [API and database health](https://ishank-fastapi-practice.vercel.app/api/health)
 
 The owner-only record API starts with an empty table. The hosted client reads actual GET responses and supports creating and deleting fictional practice labels. Never upload patient files. Set PRACTICE_KEY to a unique secret of at least 40 characters in each backend environment. Enter the matching key at the owner prompt. Do not place it in frontend code. Set DATABASE_URL to the Neon connection string over TLS. Server startup creates the required table. Use independent deployments and storage for testing.
 
