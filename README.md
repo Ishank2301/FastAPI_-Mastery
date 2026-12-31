@@ -8,13 +8,22 @@ The owner-only record API starts with an empty table. The hosted client reads ac
 
 Use Python 3.12. From `hosted/`, run `python -m pip install -r requirements.txt uvicorn`, then `python -m uvicorn main:app --no-access-log`. Deploy only the prepared `hosted/` directory. The FastAPI client and API use the same origin. Keep credentials outside Git.
 
+## Next-stage engineering plan
+
+[Engineering roadmap](ROADMAP.md) · Planned work and release checks
+
+1. **Harden** — Handle storage failures and expose a stable record-list contract.
+2. **Deliver** — Build and release only the hosted application.
+3. **Measure** — Benchmark SQL operations and verify private inputs stay out of logs.
+4. **Expand** — Add a guided editing exercise with conflict handling.
+
 ## Earlier static edition and development notes
 
-The original Pages site is separate from the production service linked above.
+The previous Pages address redirects to the protected service. The local API and the offline files below are separate learning materials.
 
 **Local offline edition**
 
-Inspect the three GET routes, a 503 error and the generated OpenAPI schema. The public version serves examples captured with FastAPI’s TestClient and a synthetic record. The dynamic API remains local.
+Inspect the three GET routes, a 503 error and the generated OpenAPI schema. The files under `demo/` are examples captured with FastAPI’s TestClient and a synthetic record. Run the original API from the repository root to generate them.
 
 ## Run with Python 3.11
 
@@ -24,7 +33,7 @@ Use synthetic records only. The local service has no authentication. Keep the fi
 
 ## Update the examples
 
-Run `python export_demo.py` and preview with `python -m http.server 8000 --directory demo`. Publish only the contents of `demo/` to the Pages branch.
+Run `python export_demo.py` and preview with `python -m http.server 8000 --directory demo`. Keep these examples local and preserve the Pages redirect.
 
 ## Learning notes
 
@@ -90,7 +99,9 @@ The goal is to progressively build from beginner FastAPI projects to advanced AI
 
 ---
 
-# 🛠️ Tech Stack
+# 🛠️ Curriculum topics
+
+These are learning goals. The running services and dependencies are listed above.
 
 ## Backend
 
@@ -121,56 +132,21 @@ The goal is to progressively build from beginner FastAPI projects to advanced AI
 
 ---
 
-# 📂 Project Structure
+## Repository structure
 
-```text
-fastapi-learning/
-│
-├── beginner/
-│   ├── hello_fastapi/
-│   ├── crud_api/
-│   ├── todo_api/
-│   └── auth_system/
-│
-├── ml_projects/
-│   ├── house_price_prediction/
-│   ├── sentiment_analysis_api/
-│   ├── image_classifier/
-│   └── recommendation_system/
-│
-├── ai_projects/
-│   ├── pdf_chatbot/
-│   ├── youtube_summarizer/
-│   ├── job_application_agent/
-│   └── rag_pipeline/
-│
-├── deployment/
-│   ├── docker/
-│   ├── github_actions/
-│   └── nginx/
-│
-├── notes/
-│
-├── requirements.txt
-├── .gitignore
-└── README.md
-````
-
----   
-
-
-
-
-
+- `hosted/main.py` and `hosted/index.html` serve the PostgreSQL-backed app and its owner interface.
+- `main.py`, `test_main.py` and `patients.json` support the local, unauthenticated learning example.
+- `export_demo.py` generates the offline files in `demo/`.
+- `requirements.txt` and `hosted/requirements.txt` belong to the local and hosted services respectively.
 
 # ⚡ Getting Started
 
 # 1️⃣ Clone Repository
 
 ```bash
-git clone https://github.com/your-username/fastapi-learning.git
+git clone https://github.com/Ishank2301/FastAPI_-Mastery.git
 
-cd fastapi-learning
+cd FastAPI_-Mastery
 ```
 
 ---
@@ -390,7 +366,3 @@ Special thanks to:
 * Open Source Community
 
 for building the ecosystem powering modern AI applications.
-
-````
-
----
