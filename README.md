@@ -366,3 +366,8 @@ Special thanks to:
 * Open Source Community
 
 for building the ecosystem powering modern AI applications.
+
+
+## Hosted record contract
+
+Authenticated GET /view returns an items array and next cursor. Pass both marker and before from next as query parameters until next is null. Pages contain at most 100 records, newest first, with UUID tie breaking. Database errors return 503. For the isolated integration tests, install pytest and httpx with the hosted requirements, set PRACTICE_TEST_DATABASE_URL to a disposable local PostgreSQL database, then run `python -m pytest -q test_hosted.py` inside hosted. The suite creates and drops its own schema.

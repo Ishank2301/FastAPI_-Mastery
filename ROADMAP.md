@@ -10,11 +10,13 @@ The tasks below are proposed work. Complete each phase’s checks before expandi
 
 Handle storage failures and expose a stable record-list contract.
 
-- [ ] In `hosted/main.py`, validate `DATABASE_URL` and `PRACTICE_KEY` at startup. Replace the startup hook with a lifespan handler. Map database availability failures to a generic 503 and keep validation failures separate.
-- [ ] Add a hosted integration suite that uses a disposable PostgreSQL database. Cover missing authorization, blank labels, the 100-character boundary, malformed UUIDs and repeated deletes. Keep `test_main.py` for the independent root example.
-- [ ] Replace the fixed 100-row cutoff with cursor pagination ordered by creation time and UUID. Update `hosted/index.html` to load another page, preserve unsent edits after a transient error and prevent duplicate submits.
+- [x] In `hosted/main.py`, validate `DATABASE_URL` and `PRACTICE_KEY` at startup. Replace the startup hook with a lifespan handler. Map database availability failures to a generic 503 and keep validation failures separate.
+- [x] Add a hosted integration suite that uses a disposable PostgreSQL database. Cover missing authorization, blank labels, the 100-character boundary, malformed UUIDs and repeated deletes. Keep `test_main.py` for the independent root example.
+- [x] Replace the fixed 100-row cutoff with cursor pagination ordered by creation time and UUID. Update `hosted/index.html` to load another page, preserve unsent edits after a transient error and prevent duplicate submits.
 
 **Acceptance check** — A database outage after startup returns a sanitized 503. A list of 101 entries containing timestamp ties can be read exactly once across pages. A second delete returns 404.
+
+**Phase 1 verification** — Two hosted tests against disposable PostgreSQL and the independent root suite passed. Tested timestamp ties across 101 rows, validation, access, deletion and a database outage.
 
 ## Phase 2 · Production infrastructure and CI/CD
 

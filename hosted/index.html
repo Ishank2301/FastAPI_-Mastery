@@ -2,35 +2,50 @@
 <style>body{background:#f1f5f5;color:#153234;font:16px/1.6 system-ui;padding:5vw;margin:auto;max-width:880px}h1{font-size:clamp(36px,6vw,61px);line-height:1.12;margin:28px 0}section{background:white;border:1px solid #dae6e6;border-radius:18px;padding:22px;margin:20px auto}button,input,select{max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #a2baba;border-radius:9px;padding:9px 13px;margin:4px 0}button{cursor:pointer;background:#125b55;color:white}a{color:#125b55}pre{border-radius:12px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:#102c33;color:#dafbe9;min-height:90px}li{overflow-wrap:anywhere}small{letter-spacing:.12em}</style></head>
 <body><small>FASTAPI / POSTGRESQL</small><h1>Request lab</h1><p>Inspect live HTTP responses and practice storing fictional labels. Never enter personal or medical records.</p>
 <section><h2>Explore endpoints</h2><select id="path" aria-label="Endpoint"><option>/api/health</option><option>/about</option><option>/openapi.json</option><option>/view</option></select> <button id="get">Send GET</button> <a href="/docs">API docs</a><pre id="response" aria-live="polite"></pre></section>
-<section><h2>Private records</h2><p>Use an owner key for the latest 100 records. Reload to clear the key.</p>
+<section><h2>Private records</h2><p>Use an owner key for 100 records per page. Reload to clear the key.</p>
 <input aria-label="Owner key" autocomplete="off" type="password" id="access" placeholder="Owner key"> <button id="load">Load records</button>
-<form id="form"><input id="label" aria-label="Label" required maxlength="100" placeholder="Practice label"> <button>Save</button></form><ul id="items"></ul></section>
+<form id="form"><input id="label" aria-label="Label" required maxlength="100" placeholder="Practice label"> <button>Save</button></form><ul id="items"></ul><button hidden id="more">Load more</button></section>
 <script>
+let cursor=null, generation=0
 const el=id=>document.getElementById(id)
 async function request(path,method='GET',body){
+ const pending=generation
+ const list=path.startsWith('/view')
  const headers={}
- if(path==='/view'||path.startsWith('/entries')) headers.Authorization='Bearer '+el('access').value.trim()
+ if(list)el('more').disabled=true
+ if(list||path.startsWith('/entries')) headers.Authorization='Bearer '+el('access').value.trim()
  if(body)headers['Content-Type']='application/json'
  try {
  const r=await fetch(path,{headers,method,body:body?JSON.stringify(body):undefined,cache:'no-store'})
  const result=await r.json()
+ if(pending!==generation)return
  el('response').textContent=method+' '+path+' · '+r.status+'\n'+JSON.stringify(result,null,2)
  if(!r.ok)return
- if(path==='/view'){
-   el('items').replaceChildren()
-   for(const item of result){
+ if(list){
+   if(path==='/view')el('items').replaceChildren()
+   cursor=result.next
+   el('more').hidden=!cursor
+   for(const item of result.items){
     const li=document.createElement('li'),button=document.createElement('button')
     button.textContent='Delete'
     button.onclick=()=>request('/entries/'+item.id,'DELETE')
     li.append(item.label+' ',button);el('items').append(li)
    }
  }
- if(method!=='GET'){el('label').value='';await request('/view')}
- }catch{el('response').textContent='Cannot reach the service. Please retry.'}
+ if(method!=='GET'){if(method==='POST')el('label').value='';await request('/view')}
+ }catch{el('response').textContent='Cannot reach the service. Please retry.'}finally{if(list)el('more').disabled=false}
 }
 el('get').onclick=()=>request(el('path').value)
-el('access').oninput=()=>{el('items').replaceChildren();el('response').textContent=''}
+el('access').oninput=()=>{generation++;cursor=null;el('more').hidden=true;el('items').replaceChildren();el('response').textContent=''}
 el('load').onclick=()=>request('/view')
-el('form').onsubmit=e=>{e.preventDefault();request('/entries','POST',{label:el('label').value})}
+el('more').onclick=()=>cursor&&request('/view?'+new URLSearchParams(cursor))
+el('form').onsubmit=async e=>{
+ e.preventDefault()
+ const button=e.target.querySelector('button')
+ if(button.disabled)return
+ button.disabled=el('label').disabled=true
+ try{await request('/entries','POST',{label:el('label').value})}
+ finally{button.disabled=el('label').disabled=false}
+}
 request('/api/health')
 </script></body></html>

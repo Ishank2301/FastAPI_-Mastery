@@ -1,5 +1,9 @@
 """Single-owner practice API backed by an empty, private PostgreSQL table."""
 import os
+from contextlib import asynccontextmanager
+from datetime import datetime
+from urllib.parse import urlsplit
+from fastapi.responses import JSONResponse
 import secrets
 import uuid
 from pathlib import Path
@@ -8,7 +12,7 @@ from fastapi import FastAPI, Header, HTTPException, Depends
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-app = FastAPI(title="FastAPI practice")
+
 ROOT = Path(__file__).resolve().parent
 
 
@@ -24,12 +28,34 @@ def owner(authorization: str = Header(default="")):
         raise HTTPException(401, "Private API")
 
 
-@app.on_event("startup")
+@asynccontextmanager
+async def lifespan(app):
+    url = urlsplit(os.environ.get("DATABASE_URL", ""))
+    if url.scheme not in {"postgres", "postgresql"} or not url.hostname:
+        raise RuntimeError("Configure DATABASE_URL for PostgreSQL")
+    if len(os.environ.get("PRACTICE_KEY", "").strip()) < 40:
+        raise RuntimeError("Configure a private PRACTICE_KEY of at least 40 characters")
+    try:
+        setup()
+    except psycopg.Error:
+        raise RuntimeError("Storage initialization failed") from None
+    yield
+
+
+app = FastAPI(title="FastAPI practice", lifespan=lifespan)
+
+
+@app.exception_handler(psycopg.Error)
+async def unavailable(request, exc):
+    return JSONResponse({"detail": "Storage temporarily unavailable"}, status_code=503)
+
+
 def setup():
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(735810)")
         db.execute("""CREATE TABLE IF NOT EXISTS practice (
                    id uuid PRIMARY KEY, label text NOT NULL, created timestamptz DEFAULT now())""")
+        db.execute("CREATE INDEX IF NOT EXISTS practice_by_date ON practice(created DESC, id DESC)")
 
 
 @app.get("/")
@@ -56,10 +82,16 @@ class Entry(BaseModel):
 
 
 @app.get("/view", dependencies=[Depends(owner)])
-def view():
+def view(before: datetime | None = None, marker: uuid.UUID | None = None):
+    if (before is None) != (marker is None) or (before and not before.tzinfo):
+        raise HTTPException(422, "Use both cursor values from the previous page")
+    predicate = " WHERE (created,id) < (%s,%s)" if marker else ""
+    params = (before, marker) if marker else ()
     with connect() as db:
-        return [{"id": str(row[0]), "label":row[1]} for row in db.execute(
-            "SELECT id,label FROM practice ORDER BY created DESC LIMIT 100")]
+        rows = db.execute("SELECT id,label,created FROM practice" + predicate +
+                          " ORDER BY created DESC,id DESC LIMIT 101", params).fetchall()
+    cursor = {"marker": rows[99][0], "before": rows[99][2]} if len(rows) > 100 else None
+    return {"items": [{"id": row[0], "label": row[1]} for row in rows[:100]], "next": cursor}
 
 
 @app.post("/entries", dependencies=[Depends(owner)], status_code=201)
