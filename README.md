@@ -371,3 +371,9 @@ for building the ecosystem powering modern AI applications.
 ## Hosted record contract
 
 Authenticated GET /view returns an items array and next cursor. Pass both marker and before from next as query parameters until next is null. Pages contain at most 100 records, newest first, with UUID tie breaking. Database errors return 503. For the isolated integration tests, install pytest and httpx with the hosted requirements, set PRACTICE_TEST_DATABASE_URL to a disposable local PostgreSQL database, then run `python -m pytest -q test_hosted.py` inside hosted. The suite creates and drops its own schema.
+
+## Containers and release checks
+
+Build only the hosted app with `docker compose up --build --wait` after exporting fresh hexadecimal values for `PG_TEST_PASSWORD` (24 random bytes) and `PRACTICE_KEY` (40 random bytes). Browse to http://127.0.0.1:8000. The database runs in memory. An API restart retains labels but stopping the database erases them. Use only synthetic labels.
+
+The workflow separates the original examples from the hosted suite, checks the OpenAPI contract and tests browser writes and deletion across a restart. For Vercel releases, publish only the application files under hosted. Check the isolated preview key and database before writing and keep the previous release available. Roll back by restoring the previous deployment with the same label schema.

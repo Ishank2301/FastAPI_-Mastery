@@ -22,11 +22,13 @@ Handle storage failures and expose a stable record-list contract.
 
 Build and release only the hosted application.
 
-- [ ] Add a multi-stage Python 3.12 Dockerfile with a wheel builder and a non-root Uvicorn runtime. Restrict the image context to `hosted/` and exclude local examples, environment files and the JSON data file. Add Docker Compose with PostgreSQL readiness and a disposable test volume.
-- [ ] Create GitHub Actions jobs for Ruff, the root `python -m unittest` suite, a separate hosted PostgreSQL suite, OpenAPI contract checks and a browser create/read/delete test. Scan the built image for unintended files.
+- [x] Add a multi-stage Python 3.12 Dockerfile with a wheel builder and a non-root Uvicorn runtime. Restrict the image context to `hosted/` and exclude local examples, environment files and the JSON data file. Add Docker Compose with PostgreSQL readiness and a disposable test volume.
+- [x] Create GitHub Actions jobs for Ruff, the root `python -m unittest` suite, a separate hosted PostgreSQL suite, OpenAPI contract checks and a browser create/read/delete test. Scan the built image for unintended files.
 - [ ] Use isolated Neon stores and separate keys before opening previews. Deploy the hosted directory to Vercel and probe `/api/health` before promotion. Check rollback with the previous label schema.
 
 **Acceptance check** — CI runs both services independently. A preview write is absent from production. A container restart preserves labels and the old client still parses the first page.
+
+**Phase 2 implementation** — Docker uses a strict hosted-only context. CI validates the PostgreSQL suite and a mobile create, restart, read and delete flow. Environment isolation must be checked before preview writes.
 
 ## Phase 3 · Observability and benchmarking
 

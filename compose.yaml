@@ -1,0 +1,24 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ci
+      POSTGRES_DB: ci
+      POSTGRES_PASSWORD: ${PG_TEST_PASSWORD:?set PG_TEST_PASSWORD to a disposable hexadecimal password}
+    healthcheck:
+      test: [CMD, pg_isready, -U, ci, -d, ci]
+      interval: 2s
+      retries: 30
+      timeout: 3s
+    tmpfs:
+      - /var/lib/postgresql/data
+    ports: ["127.0.0.1::5432"]
+  app:
+    build: ./hosted
+    environment:
+      DATABASE_URL: postgresql://ci:${PG_TEST_PASSWORD}@db/ci
+      PRACTICE_KEY: ${PRACTICE_KEY:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
