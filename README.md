@@ -377,3 +377,7 @@ Authenticated GET /view returns an items array and next cursor. Pass both marker
 Build only the hosted app with `docker compose up --build --wait` after exporting fresh hexadecimal values for `PG_TEST_PASSWORD` (24 random bytes) and `PRACTICE_KEY` (40 random bytes). Browse to http://127.0.0.1:8000. The database runs in memory. An API restart retains labels but stopping the database erases them. Use only synthetic labels.
 
 The workflow separates the original examples from the hosted suite, checks the OpenAPI contract and tests browser writes and deletion across a restart. For Vercel releases, publish only the application files under hosted. Check the isolated preview key and database before writing and keep the previous release available. Roll back by restoring the previous deployment with the same label schema.
+
+## Environment isolation
+
+Production uses DATABASE_URL. For the API project, Vercel preview and development require a distinct ISOLATED_DATABASE_URL and a stage-specific owner key. If this binding is absent or identical to production, startup fails. Keep the original shared integration restricted to trusted builds until its connection is scoped only to production. Never expose server variables to a browser build. For rollback, keep each stage on a revision that enforces this same isolation policy.

@@ -16,8 +16,19 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parent
 
 
+def database_url():
+    """A missing nonproduction binding must never select the production store."""
+    stage = os.environ.get("VERCEL_ENV")
+    if stage and stage != "production":
+        isolated = os.getenv("ISOLATED_DATABASE_URL")
+        if not isolated or isolated == os.getenv("DATABASE_URL"):
+            raise RuntimeError("A separate ISOLATED_DATABASE_URL is required")
+        return isolated
+    return os.getenv("DATABASE_URL", "")
+
+
 def connect():
-    return psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10, prepare_threshold=None)
+    return psycopg.connect(database_url(), connect_timeout=10, prepare_threshold=None)
 
 
 def owner(authorization: str = Header(default="")):
@@ -30,7 +41,7 @@ def owner(authorization: str = Header(default="")):
 
 @asynccontextmanager
 async def lifespan(app):
-    url = urlsplit(os.environ.get("DATABASE_URL", ""))
+    url = urlsplit(database_url())
     if url.scheme not in {"postgres", "postgresql"} or not url.hostname:
         raise RuntimeError("Configure DATABASE_URL for PostgreSQL")
     if len(os.environ.get("PRACTICE_KEY", "").strip()) < 40:
